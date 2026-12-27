@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Julio Perez — Godot 4, Blender 3D &amp; Fast Web Builds</title>
+  <meta name="description" content="Fast, flat-rate Godot 4 gameplay fixes, Blender to GLB optimization and cel-shaders, and clean mobile websites for small businesses." />
+  <style>
+    :root {
+      --bg: #0c0e12;
+      --surface: #141820;
+      --surface-2: #1c222d;
+      --border: #2a3140;
+      --text: #eef1f6;
+      --muted: #9aa4b5;
+      --accent: #f59e0b;
+      --accent-2: #38bdf8;
+      --ok: #34d399;
+      --radius: 14px;
+      --max: 1080px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 420px at 80% -10%, rgba(56, 189, 248, 0.12), transparent 60%),
+        radial-gradient(700px 380px at 15% 0%, rgba(245, 158, 11, 0.11), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(100% - 2rem, var(--max)); margin-inline: auto; }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(12, 14, 18, 0.82);
+      border-bottom: 1px solid rgba(42, 49, 64, 0.7);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.85rem 0;
+      gap: 0.8rem;
+    }
+    .brand {
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      white-space: nowrap;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--ok);
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.8);
+    }
+    nav {
+      display: flex;
+      gap: 1.15rem;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+    nav a:hover { color: var(--text); }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.2rem;
+      gap: 0.15rem;
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 0.34rem 0.58rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--accent-2);
+      color: #081018;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 4.4rem 0 2.9rem;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 2.2rem;
+      align-items: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 0.32rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 1.1rem;
+    }
+    h1 {
+      margin: 0 0 1rem;
+      font-size: clamp(2rem, 4.4vw, 3.35rem);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+    }
+    h1 span { color: var(--accent-2); }
+    .lead {
+      color: var(--muted);
+      font-size: 1.08rem;
+      max-width: 58ch;
+      margin: 0 0 1.8rem;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.78rem 1.25rem;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: #0b0d11; }
+    .btn-secondary { background: var(--surface); border-color: var(--border); color: var(--text); }
+    .btn-secondary:hover { border-color: var(--accent-2); }
+
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+    }
+    .hero-card h2 {
+      margin: 0 0 0.85rem;
+      font-size: 0.95rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .stat-list { display: grid; gap: 0.85rem; margin: 0; padding: 0; list-style: none; }
+    .stat-list li {
+      padding: 0.8rem 0.95rem;
+      background: var(--surface-2);
+      border-radius: 10px;
+      border: 1px solid rgba(42, 49, 64, 0.8);
+      font-size: 0.94rem;
+    }
+    .stat-list strong { display: block; color: var(--text); }
+    .stat-list span { color: var(--muted); font-size: 0.86rem; }
+
+    /* Sections */
+    section { padding: 3rem 0; }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+    .section-head h2 { margin: 0; font-size: clamp(1.5rem, 2.8vw, 2.05rem); letter-spacing: -0.015em; }
+    .section-head p { margin: 0; color: var(--muted); max-width: 55ch; }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.25rem;
+      border-radius: 11px;
+      gap: 0.25rem;
+    }
+    .tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 0.48rem 0.9rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--surface-2);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px var(--border);
+    }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+    .card.featured {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.06), var(--surface) 45%);
+    }
+    .tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+    }
+    .price { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.02em; }
+    .price small { font-size: 0.88rem; font-weight: 500; color: var(--muted); }
+    .card h3 { margin: 0; font-size: 1.15rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.94rem; }
+    .checklist { margin: 0.25rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.42rem; font-size: 0.9rem; color: #d7deea; }
+    .checklist li::before { content: "✓ "; color: var(--ok); font-weight: 800; }
+    .card .btn { margin-top: auto; width: 100%; }
+
+    .preview-img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f131a;
+    }
+    .media-slot {
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      border: 1px dashed #3b4559;
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.015),
+          rgba(255, 255, 255, 0.015) 10px,
+          transparent 10px,
+          transparent 20px
+        ),
+        #0f131a;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 1rem;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .media-slot strong { display: block; color: var(--text); margin-bottom: 0.2rem; }
+
+    .contact-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+    .contact-box h2 { margin: 0 0 0.4rem; }
+    .contact-box p { margin: 0; color: var(--muted); max-width: 50ch; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.8rem 0 2.5rem;
+      color: var(--muted);
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 860px) {
+      .hero, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      nav { display: none; }
+      .hero { padding-top: 2.6rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#top"><span class="dot"></span> Julio Perez</a>
+      <nav>
+        <a href="#services" data-i18n="nav_services">Services</a>
+        <a href="#work" data-i18n="nav_work">Work</a>
+        <a href="#templates" data-i18n="nav_templates">Templates</a>
+        <a href="#contact" data-i18n="nav_contact">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <div class="lang-toggle" role="group" aria-label="Language toggle">
+          <button class="lang-btn active" type="button" data-lang="en">EN</button>
+          <button class="lang-btn" type="button" data-lang="es">ES</button>
+        </div>
+        <a class="btn btn-primary" href="#contact" style="padding:0.5rem 0.9rem;font-size:0.86rem;" data-i18n="nav_cta">Get a Quote</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <section class="hero">
+      <div>
+        <div class="pill" data-i18n="hero_pill">Mayagüez, PR &amp; Remote &bull; Fast flat-rate turnaround</div>
+        <h1 data-i18n-html="hero_title">Godot 4, Blender 3D &amp; <span>fast websites</span> — shipped cleanly.</h1>
+        <p class="lead" data-i18n="hero_lead">
+          I help indie game developers fix bugs, build combat/UI features, and prep game-ready cel-shaded 3D assets — and I build fast, mobile-first landing pages for local small businesses. No bloated retainers, clear flat pricing.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#services" data-i18n="hero_cta1">See Flat-Rate Pricing</a>
+          <a class="btn btn-secondary" href="#work" data-i18n="hero_cta2">View Work Samples</a>
+        </div>
+      </div>
+
+      <aside class="hero-card">
+        <h2 data-i18n="glance_title">At a Glance</h2>
+        <ul class="stat-list">
+          <li><strong data-i18n="glance_1t">Game Dev Stack</strong><span data-i18n="glance_1d">Godot 4 (GDScript 2.0), shaders, UI, Blender → .glb pipelines</span></li>
+          <li><strong data-i18n="glance_2t">Web &amp; Automation</strong><span data-i18n="glance_2d">Mobile-first HTML/CSS/JS landing pages, WhatsApp/quote forms, Python scripts</span></li>
+          <li><strong data-i18n="glance_3t">Turnaround</strong><span data-i18n="glance_3d">24–72 hrs for small fixes &amp; pages &bull; 50/50 split on builds over $100</span></li>
+        </ul>
+      </aside>
+    </section>
+
+    <section id="services">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="svc_title">Flat-Rate Services</h2>
+          <p data-i18n="svc_sub">Switch between game-dev services and small-business web/automation offers.</p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Service category">
+          <button class="tab active" data-filter="all" role="tab" aria-selected="true" data-i18n="tab_all">All</button>
+          <button class="tab" data-filter="gamedev" role="tab" aria-selected="false" data-i18n="tab_gamedev">Game Dev</button>
+          <button class="tab" data-filter="business" role="tab" aria-selected="false" data-i18n="tab_business">Small Business</button>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <article class="card" data-category="gamedev">
+          <span class="tag" data-i18n="c1_tag">Game Dev &bull; Fast Fix</span>
+          <h3 data-i18n="c1_t">Godot 4 Bug Fix / Feature</h3>
+          <div class="price">$75–$175 <small data-i18n="flat_fee">flat fee</small></div>
+          <p data-i18n="c1_d">Squash blockers, upgrade Godot 3→4 errors, or ship a clean mechanic without rewriting your whole project.</p>
+          <ul class="checklist">
+            <li data-i18n="c1_l1">GDScript 2.0 static typing &amp; cleanup</li>
+            <li data-i18n="c1_l2">Responsive Control UIs &amp; HUDs</li>
+            <li data-i18n="c1_l3">Combat feel: hitstop, parry/dodge, state machines</li>
+            <li data-i18n="c1_l4">Verified headless before handoff</li>
+          </ul>
+          <a class="btn btn-secondary" href="#contact" data-i18n="c1_btn">Request Godot Quote</a>
+        </article>
+
+        <article class="card featured" data-category="business">
+          <span class="tag" data-i18n="c2_tag">Small Business &bull; Most Popular</span>
+          <h3 data-i18n="c2_t">Mobile Landing Page</h3>
+          <div class="price">$250 <small data-i18n="c2_price_sub">setup &bull; optional $75/mo</small></div>
+          <p data-i18n="c2_d">A fast, modern website built to turn Google &amp; Facebook visitors into calls, WhatsApp chats, and quote requests — hosted free.</p>
+          <ul class="checklist">
+            <li data-i18n="c2_l1">Mobile-first design + 1-tap call/WhatsApp form</li>
+            <li data-i18n="c2_l2">Services, menu/gallery, hours &amp; FAQ</li>
+            <li data-i18n="c2_l3">Zero monthly website-builder fee</li>
+            <li data-i18n="c2_l4">Live in 2–3 days + optional monthly updates</li>
+          </ul>
+          <a class="btn btn-primary" href="#contact" data-i18n="c2_btn">Claim a Build Slot</a>
+        </article>
+
+        <article class="card" data-category="gamedev">
+          <span class="tag" data-i18n="c3_tag">3D Pipeline</span>
+          <h3 data-i18n="c3_t">Blender → GLB &amp; Cel-Shaders</h3>
+          <div class="price">$60–$165 <small data-i18n="c3_price_sub">per asset/batch</small></div>
+          <p data-i18n="c3_d">Turn messy meshes into clean, optimized, game-ready assets for Godot 4 or Unity with stylized toon shading.</p>
+          <ul class="checklist">
+            <li data-i18n="c3_l1">Scale, pivot, normals &amp; decimation cleanup</li>
+            <li data-i18n="c3_l2">UV packing &amp; texture atlas baking</li>
+            <li data-i18n="c3_l3">Clean .glb / .fbx export verified in-engine</li>
+            <li data-i18n="c3_l4">Optional anime/cel-shader &amp; outline setup</li>
+          </ul>
+          <a class="btn btn-secondary" href="#contact" data-i18n="c3_btn">Request 3D Prep</a>
+        </article>
+
+        <article class="card" data-category="business">
+          <span class="tag" data-i18n="c4_tag">Small Business &bull; Automation</span>
+          <h3 data-i18n="c4_t">Python Scripts &amp; Cleanup</h3>
+          <div class="price">$100–$225 <small data-i18n="flat_fee">flat fee</small></div>
+          <p data-i18n="c4_d">Automate repetitive spreadsheet formatting, file sorting, data conversion, or reporting workflows.</p>
+          <ul class="checklist">
+            <li data-i18n="c4_l1">One-click scripts with plain-language guide</li>
+            <li data-i18n="c4_l2">CSV / Excel / PDF batch processing</li>
+            <li data-i18n="c4_l3">Built cleanly with zero paid dependencies</li>
+          </ul>
+          <a class="btn btn-secondary" href="#contact" data-i18n="c4_btn">Describe Your Task</a>
+        </article>
+
+        <article class="card" data-category="gamedev">
+          <span class="tag" data-i18n="c5_tag">Recurring Support</span>
+          <h3 data-i18n="c5_t">Solo-Dev Support Slot</h3>
+          <div class="price">$250 <small data-i18n="per_mo">/ month</small></div>
+          <p data-i18n="c5_d">Ongoing async help for indie teams: bug triage, UI polish, shader tweaks, and Blender export batches.</p>
+          <ul class="checklist">
+            <li data-i18n="c5_l1">Priority weekly turnaround</li>
+            <li data-i18n="c5_l2">Cancel anytime — no lock-in</li>
+            <li data-i18n="c5_l3">Clean, commented pull requests/patches</li>
+          </ul>
+          <a class="btn btn-secondary" href="#contact" data-i18n="c5_btn">Reserve Support Slot</a>
+        </article>
+
+        <article class="card" data-category="business">
+          <span class="tag" data-i18n="c6_tag">Visuals</span>
+          <h3 data-i18n="c6_t">3D Product Mockup Pack</h3>
+          <div class="price">$85–$180 <small data-i18n="c6_price_sub">per pack</small></div>
+          <p data-i18n="c6_d">Studio-lit 3D renders and turntable clips for small brands, prototypes, or Kickstarter/store pages.</p>
+          <ul class="checklist">
+            <li data-i18n="c6_l1">High-res PNG stills + transparent cutouts</li>
+            <li data-i18n="c6_l2">Lighting matched to your brand palette</li>
+            <li data-i18n="c6_l3">Fast revisions before final render</li>
+          </ul>
+          <a class="btn btn-secondary" href="#contact" data-i18n="c6_btn">Book Product Renders</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="work">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="work_title">Featured Proof of Work</h2>
+          <p data-i18n="work_sub">Real builds ready for inspection — live gameplay clips shared directly on request.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="media-slot">
+            <div>
+              <strong>Godot 4.8 Vertical Slice</strong>
+              <span data-i18n="slot1_hint">Playable combat demo clip available on request</span>
+            </div>
+          </div>
+          <h3 data-i18n="w1_t">Playable Godot 4.8 Combat Vertical Slice</h3>
+          <p data-i18n="w1_d">Dual-scale character swap (in-mech / on-foot), fast close-range combo chains with timed finisher boost ring, parry/dodge counters with debuffs, Phase II boss transition, and limit ultimates.</p>
+        </article>
+
+        <article class="card">
+          <img class="preview-img" src="assets/hero_showcase.png" alt="Original Blender stylized sci-fi prop pack studio render" />
+          <h3 data-i18n="w2_t">Original Stylized Sci-Fi Prop Pack (.GLB + Cel-Shaders)</h3>
+          <p data-i18n="w2_d">6 original hard-surface modular props authored in Blender 4.5, exported as game-ready <code>.glb</code> assets with paired Godot 4 cel-toon and inverse-hull outline shaders.</p>
+        </article>
+      </div>
+
+      <div class="grid-2" style="margin-top:1.1rem;">
+        <article class="card">
+          <h3 data-i18n="w3_t">Sample Small-Business Website</h3>
+          <p data-i18n="w3_d">Fast, mobile-responsive service landing page with services, process steps, gallery slots, FAQ, and 1-tap quote form — customizable for any local trade in under an hour.</p>
+          <a class="btn btn-secondary" href="demo/index.html" data-i18n="w3_btn">Open Live Demo Template</a>
+        </article>
+
+        <article class="card">
+          <h3 data-i18n="w4_t">Why Clients Choose Flat-Rate</h3>
+          <p data-i18n="w4_d">Clear scope upfront, 50/50 split on builds over $100, fast 24–72 hr turnaround on small fixes and pages, and zero monthly lock-in.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="templates">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="tpl_title">Downloadable Templates &amp; Packs</h2>
+          <p data-i18n="tpl_sub">Standalone MIT-licensed kits — swap the buttons below with your live itch.io / Gumroad links.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <span class="tag" data-i18n="t1_tag">Ready v1.0 &bull; Godot 4.4+ &bull; $9.99</span>
+          <h3 data-i18n="t1_t">Combat Feel &amp; Parry-Timing Starter Kit</h3>
+          <p data-i18n="t1_d">Drop-in hitstop, parry/dodge windows with anti-mash lockout, poise break, trauma camera shake, combo buffer, and boost-ring finishers — verified headless in Godot 4.8.</p>
+          <a class="btn btn-secondary" href="#contact" data-i18n="t1_btn">Order ($9.99) — See Contact</a>
+        </article>
+
+        <article class="card">
+          <span class="tag" data-i18n="t2_tag">Ready v1.0 &bull; Blender + Godot &bull; $9.99</span>
+          <h3 data-i18n="t2_t">Stylized Sci-Fi Prop Pack + Cel-Shaders</h3>
+          <p data-i18n="t2_d">6 original modular hard-surface props exported as game-ready <code>.glb</code>, editable <code>.blend</code> source, plus reusable Godot 4 cel-toon and outline shaders.</p>
+          <a class="btn btn-secondary" href="#contact" data-i18n="t2_btn">Order ($9.99) — See Contact</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="contact-box">
+        <div>
+          <h2 data-i18n="ct_t">Need something built or fixed this week?</h2>
+          <p data-i18n="ct_d">For privacy, direct contact email is shared privately upon inquiry. Message via your referral platform (Reddit / Discord / Facebook / WhatsApp) or pay an agreed quote directly via PayPal below.</p>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://paypal.me/cesar5683" target="_blank" rel="noopener noreferrer" data-i18n="ct_pay">Pay via PayPal</a>
+          <a class="btn btn-secondary" href="demo/index.html" data-i18n="ct_demo">Preview Demo Site</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span data-i18n="ft_left">&copy; 2026 Julio Perez. Built with clean HTML/CSS/JS — hosted free.</span>
+    <span data-i18n="ft_right">Mayagüez, PR &amp; Remote &bull; USD Payments</span>
+  </footer>
+
+  <script>
+    const i18n = {
+      en: {
+        nav_services: "Services",
+        nav_work: "Work",
+        nav_templates: "Templates",
+        nav_contact: "Contact",
+        nav_cta: "Get a Quote",
+        hero_pill: "Mayagüez, PR & Remote • Fast flat-rate turnaround",
+        hero_title: 'Godot 4, Blender 3D &amp; <span>fast websites</span> — shipped cleanly.',
+        hero_lead: "I help indie game developers fix bugs, build combat/UI features, and prep game-ready cel-shaded 3D assets — and I build fast, mobile-first landing pages for local small businesses. No bloated retainers, clear flat pricing.",
+        hero_cta1: "See Flat-Rate Pricing",
+        hero_cta2: "View Work Samples",
+        glance_title: "At a Glance",
+        glance_1t: "Game Dev Stack",
+        glance_1d: "Godot 4 (GDScript 2.0), shaders, UI, Blender → .glb pipelines",
+        glance_2t: "Web & Automation",
+        glance_2d: "Mobile-first HTML/CSS/JS landing pages, WhatsApp/quote forms, Python scripts",
+        glance_3t: "Turnaround",
+        glance_3d: "24–72 hrs for small fixes & pages • 50/50 split on builds over $100",
+        svc_title: "Flat-Rate Services",
+        svc_sub: "Switch between game-dev services and small-business web/automation offers.",
+        tab_all: "All",
+        tab_gamedev: "Game Dev",
+        tab_business: "Small Business",
+        flat_fee: "flat fee",
+        per_mo: "/ month",
+        c1_tag: "Game Dev • Fast Fix",
+        c1_t: "Godot 4 Bug Fix / Feature",
+        c1_d: "Squash blockers, upgrade Godot 3→4 errors, or ship a clean mechanic without rewriting your whole project.",
+        c1_l1: "GDScript 2.0 static typing & cleanup",
+        c1_l2: "Responsive Control UIs & HUDs",
+        c1_l3: "Combat feel: hitstop, parry/dodge, state machines",
+        c1_l4: "Verified headless before handoff",
+        c1_btn: "Request Godot Quote",
+        c2_tag: "Small Business • Most Popular",
+        c2_t: "Mobile Landing Page",
+        c2_price_sub: "setup • optional $75/mo",
+        c2_d: "A fast, modern website built to turn Google & Facebook visitors into calls, WhatsApp chats, and quote requests — hosted free.",
+        c2_l1: "Mobile-first design + 1-tap call/WhatsApp form",
+        c2_l2: "Services, menu/gallery, hours & FAQ",
+        c2_l3: "Zero monthly website-builder fee",
+        c2_l4: "Live in 2–3 days + optional monthly updates",
+        c2_btn: "Claim a Build Slot",
+        c3_tag: "3D Pipeline",
+        c3_t: "Blender → GLB & Cel-Shaders",
+        c3_price_sub: "per asset/batch",
+        c3_d: "Turn messy meshes into clean, optimized, game-ready assets for Godot 4 or Unity with stylized toon shading.",
+        c3_l1: "Scale, pivot, normals & decimation cleanup",
+        c3_l2: "UV packing & texture atlas baking",
+        c3_l3: "Clean .glb / .fbx export verified in-engine",
+        c3_l4: "Optional anime/cel-shader & outline setup",
+        c3_btn: "Request 3D Prep",
+        c4_tag: "Small Business • Automation",
+        c4_t: "Python Scripts & Cleanup",
+        c4_d: "Automate repetitive spreadsheet formatting, file sorting, data conversion, or reporting workflows.",
+        c4_l1: "One-click scripts with plain-language guide",
+        c4_l2: "CSV / Excel / PDF batch processing",
+        c4_l3: "Built cleanly with zero paid dependencies",
+        c4_btn: "Describe Your Task",
+        c5_tag: "Recurring Support",
+        c5_t: "Solo-Dev Support Slot",
+        c5_d: "Ongoing async help for indie teams: bug triage, UI polish, shader tweaks, and Blender export batches.",
+        c5_l1: "Priority weekly turnaround",
+        c5_l2: "Cancel anytime — no lock-in",
+        c5_l3: "Clean, commented pull requests/patches",
+        c5_btn: "Reserve Support Slot",
+        c6_tag: "Visuals",
+        c6_t: "3D Product Mockup Pack",
+        c6_price_sub: "per pack",
+        c6_d: "Studio-lit 3D renders and turntable clips for small brands, prototypes, or Kickstarter/store pages.",
+        c6_l1: "High-res PNG stills + transparent cutouts",
+        c6_l2: "Lighting matched to your brand palette",
+        c6_l3: "Fast revisions before final render",
+        c6_btn: "Book Product Renders",
+        work_title: "Featured Proof of Work",
+        work_sub: "Real builds ready for inspection — live gameplay clips shared directly on request.",
+        slot1_hint: "Playable combat demo clip available on request",
+        w1_t: "Playable Godot 4.8 Combat Vertical Slice",
+        w1_d: "Dual-scale character swap (in-mech / on-foot), fast close-range combo chains with timed finisher boost ring, parry/dodge counters with debuffs, Phase II boss transition, and limit ultimates.",
+        w2_t: "Original Stylized Sci-Fi Prop Pack (.GLB + Cel-Shaders)",
+        w2_d: "6 original hard-surface modular props authored in Blender 4.5, exported as game-ready .glb assets with paired Godot 4 cel-toon and inverse-hull outline shaders.",
+        w3_t: "Sample Small-Business Website",
+        w3_d: "Fast, mobile-responsive service landing page with services, process steps, gallery slots, FAQ, and 1-tap quote form — customizable for any local trade in under an hour.",
+        w3_btn: "Open Live Demo Template",
+        w4_t: "Why Clients Choose Flat-Rate",
+        w4_d: "Clear scope upfront, 50/50 split on builds over $100, fast 24–72 hr turnaround on small fixes and pages, and zero monthly lock-in.",
+        tpl_title: "Downloadable Templates & Packs",
+        tpl_sub: "Standalone MIT-licensed kits — swap the buttons below with your live itch.io / Gumroad links.",
+        t1_tag: "Ready v1.0 • Godot 4.4+ • $9.99",
+        t1_t: "Combat Feel & Parry-Timing Starter Kit",
+        t1_d: "Drop-in hitstop, parry/dodge windows with anti-mash lockout, poise break, trauma camera shake, combo buffer, and boost-ring finishers — verified headless in Godot 4.8.",
+        t1_btn: "Order ($9.99) — See Contact",
+        t2_tag: "Ready v1.0 • Blender + Godot • $9.99",
+        t2_t: "Stylized Sci-Fi Prop Pack + Cel-Shaders",
+        t2_d: "6 original modular hard-surface props exported as game-ready .glb, editable .blend source, plus reusable Godot 4 cel-toon and outline shaders.",
+        t2_btn: "Order ($9.99) — See Contact",
+        ct_t: "Need something built or fixed this week?",
+        ct_d: "For privacy, direct contact email is shared privately upon inquiry. Message via your referral platform (Reddit / Discord / Facebook / WhatsApp) or pay an agreed quote directly via PayPal below.",
+        ct_pay: "Pay via PayPal",
+        ct_demo: "Preview Demo Site",
+        ft_left: "© 2026 Julio Perez. Built with clean HTML/CSS/JS — hosted free.",
+        ft_right: "Mayagüez, PR & Remote • USD Payments",
+      },
+      es: {
+        nav_services: "Servicios",
+        nav_work: "Trabajos",
+        nav_templates: "Plantillas",
+        nav_contact: "Contacto",
+        nav_cta: "Cotizar",
+        hero_pill: "Mayagüez, PR y Remoto • Entrega rápida y precio fijo",
+        hero_title: 'Godot 4, Blender 3D y <span>páginas rápidas</span> — bien hechos.',
+        hero_lead: "Ayudo a desarrolladores indie a arreglar errores, crear mecánicas/UI y preparar modelos 3D cel-shaded para Godot/Unity — y creo páginas web rápidas para negocios locales. Precio fijo y claro, sin mensualidades obligatorias.",
+        hero_cta1: "Ver Precios Fijos",
+        hero_cta2: "Ver Ejemplos",
+        glance_title: "En Resumen",
+        glance_1t: "Stack de Videojuegos",
+        glance_1d: "Godot 4 (GDScript 2.0), shaders, UI y pipelines Blender → .glb",
+        glance_2t: "Web y Automatización",
+        glance_2d: "Páginas rápidas HTML/CSS/JS, botones a WhatsApp/llamada y scripts en Python",
+        glance_3t: "Entrega",
+        glance_3d: "24–72 hrs en trabajos pequeños • 50/50 en proyectos mayores de $100",
+        svc_title: "Servicios a Precio Fijo",
+        svc_sub: "Cambia entre servicios para videojuegos y ofertas para negocios locales.",
+        tab_all: "Todos",
+        tab_gamedev: "Videojuegos",
+        tab_business: "Negocios",
+        flat_fee: "pago único",
+        per_mo: "/ mes",
+        c1_tag: "Videojuegos • Arreglo Rápido",
+        c1_t: "Arreglo o Mecánica en Godot 4",
+        c1_d: "Resuelvo errores, migraciones Godot 3→4 o programo una mecánica limpia sin reescribir todo tu proyecto.",
+        c1_l1: "GDScript 2.0 tipado y ordenado",
+        c1_l2: "Interfaces y HUDs responsivos",
+        c1_l3: "Combat feel: hitstop, parry/dodge y máquinas de estado",
+        c1_l4: "Probado en headless antes de entregar",
+        c1_btn: "Cotizar en Godot",
+        c2_tag: "Negocio Local • Más Popular",
+        c2_t: "Página Web Móvil",
+        c2_price_sub: "setup • opcional $75/mes",
+        c2_d: "Página rápida y moderna para convertir visitas de Google y Facebook en llamadas, mensajes de WhatsApp y cotizaciones — con hosting gratis.",
+        c2_l1: "Diseño para celular + botón directo a llamada/WhatsApp",
+        c2_l2: "Servicios, menú/galería, horarios y preguntas",
+        c2_l3: "Sin mensualidad obligatoria de plataforma",
+        c2_l4: "Lista en 2–3 días + mantenimiento opcional",
+        c2_btn: "Reservar Espacio",
+        c3_tag: "Pipeline 3D",
+        c3_t: "Blender → GLB y Cel-Shaders",
+        c3_price_sub: "por modelo o lote",
+        c3_d: "Convierto modelos desordenados en assets optimizados y listos para Godot 4 o Unity con estilo cel/toon.",
+        c3_l1: "Escala, pivotes, normales y optimización",
+        c3_l2: "UV packing y atlas de texturas",
+        c3_l3: "Exportación limpia .glb / .fbx probada",
+        c3_l4: "Cel-shader y contorno opcional para Godot 4",
+        c3_btn: "Solicitar Prep 3D",
+        c4_tag: "Negocio • Automatización",
+        c4_t: "Scripts en Python y Limpieza",
+        c4_d: "Automatiza hojas de cálculo repetitivas, organizar archivos, convertir datos o generar reportes.",
+        c4_l1: "Scripts de un clic con guía sencilla",
+        c4_l2: "Procesamiento por lotes CSV / Excel / PDF",
+        c4_l3: "Sin suscripciones ni dependencias pagadas",
+        c4_btn: "Cuéntame Tu Tarea",
+        c5_tag: "Soporte Mensual",
+        c5_t: "Espacio de Soporte Solo-Dev",
+        c5_d: "Ayuda continua asíncrona para equipos indie: errores, pulido de UI, shaders y lotes de exportación en Blender.",
+        c5_l1: "Prioridad semanal",
+        c5_l2: "Sin contrato — cancelas cuando quieras",
+        c5_l3: "Parches limpios y comentados",
+        c5_btn: "Apartar Espacio",
+        c6_tag: "Visuales",
+        c6_t: "Pack de Mockups 3D",
+        c6_price_sub: "por paquete",
+        c6_d: "Renders 3D con iluminación de estudio para marcas pequeñas, prototipos o páginas de producto.",
+        c6_l1: "PNG en alta resolución + recortes transparentes",
+        c6_l2: "Iluminación ajustada a tus colores de marca",
+        c6_l3: "Revisiones rápidas antes del render final",
+        c6_btn: "Agendar Renders",
+        work_title: "Evidencia de Trabajo",
+        work_sub: "Proyectos reales listos para revisar — clips de gameplay disponibles al escribir.",
+        slot1_hint: "Clip de combate jugable disponible al pedirlo",
+        w1_t: "Vertical Slice de Combate en Godot 4.8",
+        w1_d: "Cambio de escala en tiempo real (mech/piloto), combos rápidos con anillo de boost, parry/dodge con debuffs, transición Fase II y ultimates.",
+        w2_t: "Pack Original de Props Sci-Fi (.GLB + Cel-Shaders)",
+        w2_d: "6 props modulares originales creados en Blender 4.5, exportados a .glb con shaders cel-toon y contorno inverse-hull para Godot 4.",
+        w3_t: "Muestra de Página para Negocio Local",
+        w3_d: "Página rápida y adaptada al celular con servicios, pasos, preguntas y formulario de cotización — adaptable a cualquier negocio en menos de una hora.",
+        w3_btn: "Abrir Demo en Vivo",
+        w4_t: "Por Qué Elegir Precio Fijo",
+        w4_d: "Alcance claro desde el inicio, pago 50/50 en proyectos mayores de $100, entrega en 24–72 hrs en trabajos pequeños y cero contratos forzosos.",
+        tpl_title: "Plantillas y Packs Descargables",
+        tpl_sub: "Kits independientes con licencia MIT — cambia los botones por tus enlaces de itch.io / Gumroad.",
+        t1_tag: "Listo v1.0 • Godot 4.4+ • $9.99",
+        t1_t: "Kit de Inicio: Combat Feel y Timing de Parry",
+        t1_d: "Hitstop seguro, parry/dodge con anti-mash, postura (poise break), temblor de cámara, buffer de combos y anillo boost — probado en Godot 4.8.",
+        t1_btn: "Pedir ($9.99) — Ver Contacto",
+        t2_tag: "Listo v1.0 • Blender + Godot • $9.99",
+        t2_t: "Pack de Props Sci-Fi Estilizados + Cel-Shaders",
+        t2_d: "6 props modulares en .glb, archivo .blend editable y 2 shaders cel-toon y contorno listos para Godot 4.",
+        t2_btn: "Pedir ($9.99) — Ver Contacto",
+        ct_t: "¿Necesitas crear o arreglar algo esta semana?",
+        ct_d: "Por privacidad, el correo directo se comparte al confirmar el trabajo. Escribe por la plataforma donde viste este enlace (WhatsApp / Facebook / Reddit / Discord) o paga tu cotización acordada por PayPal.",
+        ct_pay: "Pagar por PayPal",
+        ct_demo: "Ver Demo de Negocio",
+        ft_left: "© 2026 Julio Perez. Hecho con HTML/CSS/JS limpio — hosting gratis.",
+        ft_right: "Mayagüez, PR y Remoto • Pagos en USD",
+      },
+    };
+
+    function applyLang(lang) {
+      const dict = i18n[lang] || i18n.en;
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+        const key = el.getAttribute("data-i18n-html");
+        if (dict[key]) el.innerHTML = dict[key];
+      });
+      document.querySelectorAll(".lang-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.lang === lang);
+      });
+      try { localStorage.setItem("portfolio_lang", lang); } catch (_) {}
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyLang(btn.dataset.lang));
+    });
+
+    const tabs = document.querySelectorAll(".tab");
+    const cards = document.querySelectorAll("[data-category]");
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const filter = tab.dataset.filter;
+        tabs.forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle("active", active);
+          t.setAttribute("aria-selected", String(active));
+        });
+        cards.forEach((card) => {
+          card.classList.toggle("hidden", !(filter === "all" || card.dataset.category === filter));
+        });
+      });
+    });
+
+    try {
+      const saved = localStorage.getItem("portfolio_lang");
+      if (saved === "es" || saved === "en") applyLang(saved);
+    } catch (_) {}
+  </script>
+</body>
+</html>
